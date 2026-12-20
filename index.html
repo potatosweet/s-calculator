@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Sofwave Treatment Pulse Guideline &amp; Calculator</title>
+
+  <!-- PWA & iOS Safari Web App Meta -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#F8FAFC" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Sofwave" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+
+  <link rel="stylesheet" href="styles.css?v=2" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16.2 7.2C15.1 5.7 13.2 5.1 11.2 5.4C8.8 5.8 7.5 7.4 7.7 9.3C7.9 11.2 9.7 11.8 12.3 12.4C15.0 13.0 16.7 13.9 16.5 16.1C16.3 18.2 14.2 19.3 11.6 19.1C9.5 18.9 8.1 17.9 7.3 16.6" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Sofwave</h1>
+          <span>Pulse Guide &amp; Calculator</span>
+        </div>
+      </div>
+
+      <!-- Target Total Pulses Input (Top Right) -->
+      <div class="target-control">
+        <label for="target-pulses-input" class="target-label">Target Total</label>
+        <div class="target-input-wrap">
+          <input
+            id="target-pulses-input"
+            type="text"
+            inputmode="numeric"
+            pattern="[0-9]*"
+            maxlength="4"
+            placeholder="200"
+            value=""
+            autocomplete="off"
+            aria-label="Target Total Pulses"
+          />
+          <span class="target-unit">P</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Summary Bar: Used Total vs Target Total -->
+    <section id="total-compare-box" class="summary-bar" aria-label="Treatment Pulse Summary" aria-live="polite">
+      <div class="summary-top-row">
+        <div class="summary-meta">
+          <span class="summary-kicker">Treatment Total</span>
+          <span id="summary-status-text" class="summary-status">Set target pulses</span>
+        </div>
+
+        <div class="total-numbers">
+          <span id="used-total">0</span>
+          <span class="total-slash">/</span>
+          <span id="target-total-display">-</span>
+          <span class="total-unit">Pulses</span>
+        </div>
+      </div>
+
+      <div class="progress-track" aria-hidden="true">
+        <div id="total-progress-bar" class="progress-fill" style="width: 0%;"></div>
+      </div>
+    </section>
+
+    <!-- Main Interactive Face SVG Diagram -->
+    <main class="diagram-stage">
+      <div class="diagram-card">
+        <div class="orientation-badge left-badge" title="Patient Right">R</div>
+        <div class="orientation-badge right-badge" title="Patient Left">L</div>
+
+        <svg
+          id="face-diagram"
+          class="face-svg"
+          viewBox="0 0 360 468"
+          role="img"
+          aria-label="Sofwave 10-zone facial treatment diagram"
+        >
+          <defs>
+            <linearGradient id="skinBg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#FFFFFF" />
+              <stop offset="100%" stop-color="#F8FAFC" />
+            </linearGradient>
+          </defs>
+
+          <!-- Subtle decorative outer silhouette (ears, shoulders, orbital base) -->
+          <g class="anatomy-bg" pointer-events="none">
+            <!-- Ears -->
+            <path d="M76 154 C62 154 58 176 62 198 C65 212 72 218 79 214" class="ear-line" />
+            <path d="M284 154 C298 154 302 176 298 198 C295 212 288 218 281 214" class="ear-line" />
+            <!-- Shoulders / Collar hints -->
+            <path d="M104 440 C86 446 66 452 46 460" class="shoulder-line" />
+            <path d="M256 440 C274 446 294 452 314 460" class="shoulder-line" />
+            <!-- Subtle orbital base behind eyes -->
+            <path d="M77 118 L283 118 L285 154 L75 154 Z" class="orbital-strip" />
+          </g>
+
+          <!-- 10 Interactive Treatment Zones (Anatomical: Viewer Left = Patient Right, Viewer Right = Patient Left) -->
+          <g id="zones-layer">
+            <!-- 1. FOREHEAD -->
+            <g class="face-zone" data-zone="right_forehead" tabindex="0" role="button" aria-label="Right Forehead">
+              <path class="zone-path" d="M180 30 C124 30 82 64 77 118 L180 118 Z" />
+              <text class="zone-name" x="134" y="70">Forehead</text>
+              <text class="zone-values" x="134" y="93" data-value-for="right_forehead">0</text>
+            </g>
+            <g class="face-zone" data-zone="left_forehead" tabindex="0" role="button" aria-label="Left Forehead">
+              <path class="zone-path" d="M180 30 C236 30 278 64 283 118 L180 118 Z" />
+              <text class="zone-name" x="226" y="70">Forehead</text>
+              <text class="zone-values" x="226" y="93" data-value-for="left_forehead">0</text>
+            </g>
+
+            <!-- 2. CHEEK -->
+            <g class="face-zone" data-zone="right_cheek" tabindex="0" role="button" aria-label="Right Cheek">
+              <path class="zone-path" d="M75 154 L180 154 L180 228 L84 228 C78 205 74 178 75 154 Z" />
+              <text class="zone-name" x="128" y="184">Cheek</text>
+              <text class="zone-values" x="128" y="207" data-value-for="right_cheek">0</text>
+            </g>
+            <g class="face-zone" data-zone="left_cheek" tabindex="0" role="button" aria-label="Left Cheek">
+              <path class="zone-path" d="M180 154 L285 154 C286 178 282 205 276 228 L180 228 Z" />
+              <text class="zone-name" x="232" y="184">Cheek</text>
+              <text class="zone-values" x="232" y="207" data-value-for="left_cheek">0</text>
+            </g>
+
+            <!-- 3. LOWER FACE -->
+            <g class="face-zone" data-zone="right_lower_face" tabindex="0" role="button" aria-label="Right Lower face">
+              <path class="zone-path" d="M84 228 L180 228 L180 294 L106 294 C94 274 87 251 84 228 Z" />
+              <text class="zone-name" x="132" y="254">Lower face</text>
+              <text class="zone-values" x="132" y="277" data-value-for="right_lower_face">0</text>
+            </g>
+            <g class="face-zone" data-zone="left_lower_face" tabindex="0" role="button" aria-label="Left Lower face">
+              <path class="zone-path" d="M180 228 L276 228 C273 251 266 274 254 294 L180 294 Z" />
+              <text class="zone-name" x="228" y="254">Lower face</text>
+              <text class="zone-values" x="228" y="277" data-value-for="left_lower_face">0</text>
+            </g>
+
+            <!-- 4. UNDERCHIN -->
+            <g class="face-zone" data-zone="right_chin" tabindex="0" role="button" aria-label="Right Underchin">
+              <path class="zone-path" d="M106 294 L180 294 L180 354 C150 354 123 331 106 294 Z" />
+              <text class="zone-name zone-name-compact" x="150" y="313">Underchin</text>
+              <text class="zone-values zone-values-compact" x="150" y="333" data-value-for="right_chin">0</text>
+            </g>
+            <g class="face-zone" data-zone="left_chin" tabindex="0" role="button" aria-label="Left Underchin">
+              <path class="zone-path" d="M180 294 L254 294 C237 331 210 354 180 354 Z" />
+              <text class="zone-name zone-name-compact" x="210" y="313">Underchin</text>
+              <text class="zone-values zone-values-compact" x="210" y="333" data-value-for="left_chin">0</text>
+            </g>
+
+            <!-- 5. NECK -->
+            <g class="face-zone" data-zone="right_neck" tabindex="0" role="button" aria-label="Right Neck">
+              <path class="zone-path" d="M126 336 C142 348 160 354 180 354 L180 444 L104 440 C115 412 123 376 126 336 Z" />
+              <text class="zone-name" x="145" y="392">Neck</text>
+              <text class="zone-values" x="145" y="415" data-value-for="right_neck">0</text>
+            </g>
+            <g class="face-zone" data-zone="left_neck" tabindex="0" role="button" aria-label="Left Neck">
+              <path class="zone-path" d="M180 354 C200 354 218 348 234 336 C237 376 245 412 256 440 L180 444 Z" />
+              <text class="zone-name" x="215" y="392">Neck</text>
+              <text class="zone-values" x="215" y="415" data-value-for="left_neck">0</text>
+            </g>
+          </g>
+
+          <!-- Delicate Facial Landmarks Overlay (non-interactive) -->
+          <g class="anatomy-fg" pointer-events="none">
+            <!-- Center vertical dashed axis -->
+            <line x1="180" y1="32" x2="180" y2="444" class="midline-guide" />
+
+            <!-- Eyebrows -->
+            <path d="M106 130 Q130 120 156 128" class="feature-line" />
+            <path d="M254 130 Q230 120 204 128" class="feature-line" />
+
+            <!-- Calm Eyes -->
+            <path d="M112 142 Q132 135 152 142 Q132 148 112 142 Z" class="eye-line" />
+            <path d="M248 142 Q228 135 208 142 Q228 148 248 142 Z" class="eye-line" />
+
+            <!-- Minimalist Nose -->
+            <path d="M174 146 L171 200 Q180 208 189 200 L186 146" class="nose-line" />
+
+            <!-- Minimalist Lips (subtle, centered) -->
+            <path d="M158 260 Q170 255 180 258 Q190 255 202 260" class="lip-line" />
+            <path d="M161 262 Q180 272 199 262" class="lip-line" />
+
+            <!-- Crisp outer face contour -->
+            <path d="M180 30 C124 30 82 64 77 118 L75 154 C74 178 78 205 84 228 C87 251 94 274 106 294 C123 331 150 354 180 354 C210 354 237 331 254 294 C266 274 273 251 276 228 C282 205 286 178 285 154 L283 118 C278 64 236 30 180 30 Z" class="face-outline" />
+          </g>
+        </svg>
+      </div>
+    </main>
+
+    <!-- Bottom Utility Bar -->
+    <footer class="bottom-bar">
+      <div class="legend-hint">
+        <span class="hint-dot"></span>
+        <span>Tap any zone to enter pulses</span>
+      </div>
+      <button id="reset-all-btn" type="button" class="reset-btn" aria-label="Reset all zones">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+          <path d="M3 3v5h5" />
+        </svg>
+        <span>Reset</span>
+      </button>
+    </footer>
+  </div>
+
+  <!-- Bottom Sheet Backdrop -->
+  <div id="sheet-backdrop" class="sheet-backdrop" hidden></div>
+
+  <!-- Zone Pulse Input Bottom Sheet -->
+  <section
+    id="zone-sheet"
+    class="bottom-sheet"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="sheet-zone-title"
+    aria-hidden="true"
+  >
+    <div class="sheet-handle" aria-hidden="true"></div>
+
+    <div class="sheet-header">
+      <div class="sheet-title-group">
+        <span id="sheet-side-badge" class="side-badge">R</span>
+        <div>
+          <h2 id="sheet-zone-title">Right Cheek</h2>
+          <p id="sheet-zone-subtotal" class="sheet-subtitle">Current: 0 Pulses</p>
+        </div>
+      </div>
+      <button id="sheet-close-btn" type="button" class="icon-close-btn" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <path d="M18 6L6 18M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="sheet-body">
+      <!-- Single Numeric Input for Pulses -->
+      <div class="pulse-input-card">
+        <div class="pulse-input-row">
+          <label for="pulse-input" class="pulse-field-label">Pulses</label>
+          <div class="manual-input-wrap">
+            <input
+              id="pulse-input"
+              class="pulse-input"
+              type="text"
+              inputmode="numeric"
+              pattern="[0-9]*"
+              maxlength="4"
+              value="0"
+              autocomplete="off"
+              aria-label="Zone pulses"
+            />
+            <span class="input-unit">Pulses</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sheet-actions">
+      <button id="mirror-zone-btn" type="button" class="btn-mirror">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3" />
+          <path d="M16 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3" />
+          <line x1="12" y1="3" x2="12" y2="21" stroke-dasharray="3 3" />
+        </svg>
+        <span id="mirror-btn-label">Copy to Opposite Side</span>
+      </button>
+
+      <div class="sheet-action-row">
+        <button id="clear-zone-btn" type="button" class="btn-secondary">Clear Zone</button>
+        <button id="sheet-done-btn" type="button" class="btn-primary">Done</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="reset-modal" class="modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="reset-modal-title">
+    <div class="modal-card">
+      <h3 id="reset-modal-title">Reset All Pulses?</h3>
+      <p>All entered pulse counts across the 10 treatment zones will be reset to 0.</p>
+      <div class="modal-actions">
+        <button id="reset-cancel-btn" type="button" class="btn-secondary">Cancel</button>
+        <button id="reset-confirm-btn" type="button" class="btn-danger">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js?v=2"></script>
+</body>
+</html>
